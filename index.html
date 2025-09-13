@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Smart Room Assistant - Chat Board</title>
+    <style>
+         :root {
+            --bg: #0d1117;
+            --panel: #161b22;
+            --accent: #3b82f6;
+            --accent-2: #06b6d4;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --radius: 14px;
+            --ui: 'Inter', system-ui, sans-serif;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+        
+        body {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--ui)
+        }
+        
+        header {
+            padding: 18px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            font-weight: 700;
+            font-size: 20px;
+            text-align: center;
+            letter-spacing: 0.5px;
+            color: #fff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4)
+        }
+        
+        .chat-board {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            scroll-behavior: smooth
+        }
+        
+        .msg {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            font-size: 15px;
+            line-height: 1.4;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3)
+        }
+        
+        .msg.user {
+            align-self: flex-end;
+            background: var(--accent);
+            color: #fff;
+            border-bottom-right-radius: 4px
+        }
+        
+        .msg.bot {
+            align-self: flex-start;
+            background: var(--panel);
+            border-bottom-left-radius: 4px
+        }
+        
+        .chat-input {
+            display: flex;
+            padding: 14px;
+            background: var(--panel);
+            gap: 10px
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 12px;
+            border-radius: var(--radius);
+            border: none;
+            background: #0f172a;
+            color: var(--text);
+            font-size: 15px;
+            outline: none
+        }
+        
+        .chat-input button {
+            padding: 0 18px;
+            border: none;
+            border-radius: var(--radius);
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s
+        }
+        
+        .chat-input button:hover {
+            transform: scale(1.05)
+        }
+        
+        footer {
+            padding: 10px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--muted)
+        }
+    </style>
+</head>
+
+<body>
+    <header>Smart Room Assistant - Chat Board</header>
+    <div class="chat-board" id="chatBoard">
+        <div class="msg bot">Hello! 👋 I am your Smart Room Assistant. Ask me to control your devices or schedule tasks.</div>
+    </div>
+    <div class="chat-input">
+        <input type="text" id="chatInput" placeholder="Type your command... e.g. Open the door" />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+    <footer>Tip: Try commands like "Open the door", "Dim lights at 10pm", "Turn on coffee machine at 8am"</footer>
+
+    <script>
+        const chatBoard = document.getElementById('chatBoard');
+        const chatInput = document.getElementById('chatInput');
+
+        function addMessage(text, sender) {
+            const msg = document.createElement('div');
+            msg.className = 'msg ' + sender;
+            msg.textContent = text;
+            chatBoard.appendChild(msg);
+            chatBoard.scrollTop = chatBoard.scrollHeight;
+        }
+
+        function sendMessage() {
+            const text = chatInput.value.trim();
+            if (!text) return;
+            addMessage(text, 'user');
+            chatInput.value = '';
+            setTimeout(() => {
+                handleCommand(text);
+            }, 600);
+        }
+
+        function handleCommand(text) {
+            text = text.toLowerCase();
+            let reply = "Sorry, I didn’t understand that.";
+            if (text.includes('open the door')) reply = "🚪 Door opened. It will close automatically when you exit.";
+            else if (text.includes('close the door')) reply = "🚪 Door closed.";
+            else if (text.includes('study') || text.includes('light bright')) reply = "💡 Lights set to bright mode for studying.";
+            else if (text.includes('tv') || text.includes('light low')) reply = "📺 Lights dimmed for TV mode.";
+            else if (text.includes('coffee')) reply = "☕ Coffee machine scheduled for 8:00 AM.";
+            else if (text.includes('curtain') && text.includes('open')) reply = "🪟 Curtains will open at 7:00 AM.";
+            else if (text.includes('sleep') || text.includes('dim') || text.includes('10')) reply = "🌙 Lights dimmed at 10:00 PM for sleep.";
+            addMessage(reply, 'bot');
+        }
+
+        chatInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+
+</html>
